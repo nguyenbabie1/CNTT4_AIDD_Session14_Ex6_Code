@@ -36,31 +36,14 @@ function calculatePrice(order) {
 
 function invoiceLine(order) {
   let line = '';
-  let kg = order.kg;
-  if (order.service === 'wash_dry') {
-    if (kg < 3) kg = 3;
+  if (Object.prototype.hasOwnProperty.call(KG_SERVICES, order.service)) {
+    const rule = KG_SERVICES[order.service];
+    let kg = order.kg;
+    if (kg < rule.minKg) kg = rule.minKg;
     kg = Math.ceil(kg * 2) / 2;
-    line = 'Giặt sấy ' + String(kg).replace('.', ',') + ' kg x ' + vnd(15000);
+    line = rule.label + ' ' + String(kg).replace('.', ',') + ' kg x ' + vnd(rule.rate);
     if (order.member && kg > 5) line = line + ', thành viên -10%';
-    if (order.rush) line = line + ', gấp +50%';
-    line = line + ' = ' + vnd(calculatePrice(order));
-    return line;
-  }
-  if (order.service === 'wash_iron') {
-    if (kg < 3) kg = 3;
-    kg = Math.ceil(kg * 2) / 2;
-    line = 'Giặt ủi ' + String(kg).replace('.', ',') + ' kg x ' + vnd(25000);
-    if (order.member && kg > 5) line = line + ', thành viên -10%';
-    if (order.rush) line = line + ', gấp +50%';
-    line = line + ' = ' + vnd(calculatePrice(order));
-    return line;
-  }
-  if (order.service === 'iron') {
-    if (kg < 2) kg = 2;
-    kg = Math.ceil(kg * 2) / 2;
-    line = 'Ủi ' + String(kg).replace('.', ',') + ' kg x ' + vnd(12000);
-    if (order.member && kg > 5) line = line + ', thành viên -10%';
-    if (order.rush) line = line + ', gấp +30%';
+    if (order.rush) line = line + ', gấp +' + rule.rushPercent + '%';
     line = line + ' = ' + vnd(calculatePrice(order));
     return line;
   }
