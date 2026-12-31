@@ -3,33 +3,22 @@
 // order = { service, kg, item_count, rush, member }
 const { vnd } = require('./utils/money');
 
+const KG_SERVICES = {
+  wash_dry: { label: 'Giặt sấy', minKg: 3, rate: 15000, rushPercent: 50 },
+  wash_iron: { label: 'Giặt ủi', minKg: 3, rate: 25000, rushPercent: 50 },
+  iron: { label: 'Ủi', minKg: 2, rate: 12000, rushPercent: 30 },
+};
+
 function calculatePrice(order) {
   let total = 0;
-  let kg = order.kg;
-  if (order.service === 'wash_dry') {
-    if (kg < 3) kg = 3;
+  if (Object.prototype.hasOwnProperty.call(KG_SERVICES, order.service)) {
+    const rule = KG_SERVICES[order.service];
+    let kg = order.kg;
+    if (kg < rule.minKg) kg = rule.minKg;
     kg = Math.ceil(kg * 2) / 2;
-    total = kg * 15000;
+    total = kg * rule.rate;
     if (order.member && kg > 5) total = total - total * 10 / 100;
-    if (order.rush) total = total + total * 50 / 100;
-    total = Math.round(total / 1000) * 1000;
-    return total;
-  }
-  if (order.service === 'wash_iron') {
-    if (kg < 3) kg = 3;
-    kg = Math.ceil(kg * 2) / 2;
-    total = kg * 25000;
-    if (order.member && kg > 5) total = total - total * 10 / 100;
-    if (order.rush) total = total + total * 50 / 100;
-    total = Math.round(total / 1000) * 1000;
-    return total;
-  }
-  if (order.service === 'iron') {
-    if (kg < 2) kg = 2;
-    kg = Math.ceil(kg * 2) / 2;
-    total = kg * 12000;
-    if (order.member && kg > 5) total = total - total * 10 / 100;
-    if (order.rush) total = total + total * 30 / 100;
+    if (order.rush) total = total + total * rule.rushPercent / 100;
     total = Math.round(total / 1000) * 1000;
     return total;
   }
